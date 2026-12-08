@@ -1,0 +1,11 @@
+gt.blockmachines.he_dam.name=Гидроплотина
+gt.blockmachines.he_dam.tooltip.casing=Заполните оставшееся пространство - Светлый бетон
+gt.blockmachines.he_dam.tooltip.maintenance=Люк техобслуживания не требуется!
+
+gt.blockmachines.he_pump.name=%s Гидронасос
+gt.blockmachines.he_pump.tooltip.type=Гидронасос
+
+gt.blockmachines.he_turbine.name=%s Гидротурбина
+gt.blockmachines.he_turbine.tooltip.type=Гидротурбина
+
+gt.blockmachines.he_tooltip.casing=Заполните оставшееся пространство - %s
