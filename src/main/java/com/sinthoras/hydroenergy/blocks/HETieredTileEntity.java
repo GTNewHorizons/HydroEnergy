@@ -26,7 +26,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTLanguageManager;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
 public abstract class HETieredTileEntity extends TTMultiblockBase implements IConstructable {
@@ -115,8 +114,7 @@ public abstract class HETieredTileEntity extends TTMultiblockBase implements ICo
     }
 
     protected String getCasingName() {
-        return GTLanguageManager
-                .getTranslation(getCasingBlock().getUnlocalizedName() + "." + getCasingMeta() + ".name");
+        return new ItemStack(getCasingBlock(), 1, getCasingMeta()).getDisplayName();
     }
 
     protected long getVoltage() {

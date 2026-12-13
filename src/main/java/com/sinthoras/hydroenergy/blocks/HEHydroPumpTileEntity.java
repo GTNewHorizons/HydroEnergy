@@ -4,11 +4,13 @@ import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.google.common.collect.ImmutableMap;
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.config.HEConfig;
 
@@ -27,6 +29,8 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
 
 public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class LV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 1;
@@ -50,6 +54,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class MV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 2;
@@ -73,6 +79,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class HV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 3;
@@ -96,6 +104,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class EV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 4;
@@ -119,6 +129,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class IV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 5;
@@ -142,6 +154,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class LuV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 6;
@@ -165,6 +179,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class ZPM extends HEHydroPumpTileEntity {
 
         private static final int tierId = 7;
@@ -188,6 +204,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 8;
@@ -211,6 +229,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UHV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 9;
@@ -234,6 +254,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UEV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 10;
@@ -257,6 +279,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UIV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 11;
@@ -280,6 +304,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UMV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 12;
@@ -303,6 +329,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class UXV extends HEHydroPumpTileEntity {
 
         private static final int tierId = 13;
@@ -326,6 +354,8 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
         }
     }
 
+    @IMetaTileEntity.SkipGenerateName
+    @IMetaTileEntity.SkipGenerateDescription
     public static class MAX extends HEHydroPumpTileEntity {
 
         private static final int tierId = 14;
@@ -360,7 +390,7 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
     }
 
     public HEHydroPumpTileEntity(int blockId, int tierId) {
-        super(blockId + tierId, "he_pump_" + GTValues.VN[tierId].toLowerCase(), getLocalizedPumpName(tierId));
+        super(blockId + tierId, "he_pump_" + GTValues.VN[tierId].toLowerCase(), null);
     }
 
     @Override
@@ -432,20 +462,19 @@ public abstract class HEHydroPumpTileEntity extends HETieredTileEntity {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Hydro Pump");
-        tt.addInfo("Consumes EU to pressurize water");
-        tt.addInfo("Output is pressurized water for Hydro Dams");
-        tt.addInfo("Requires a Energy, Input, Output and Maintenance Hatch anywhere!");
-        tt.addInfo("Requires " + getMilliBucketsPerTick() + "mB Water per Tick");
-        tt.addInfo("Efficiency: " + getEfficiencyModifierInPercent());
-        tt.addInfo("Use Redstone to automate!");
+        tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.he_pump.tooltip.type"));
+        tt.addMarkdown(
+                new ResourceLocation("hydroenergy", "hydro-pump"),
+                ImmutableMap.of("rate", getMilliBucketsPerTick(), "efficiency", getEfficiencyModifierInPercent()));
         tt.beginStructureBlock(3, 3, 3, true);
-        tt.addController("Front Center");
-        tt.addEnergyHatch("Any Casing", 1);
-        tt.addInputHatch("Any Casing", 1);
-        tt.addOutputHatch("Any Casing", 1);
-        tt.addMaintenanceHatch("Any Casing", 1);
-        tt.addStructureInfo("Fill the rest with " + getCasingName());
+        tt.addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"));
+        String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
+        tt.addEnergyHatch(anyCasing, 1);
+        tt.addInputHatch(anyCasing, 1);
+        tt.addOutputHatch(anyCasing, 1);
+        tt.addMaintenanceHatch(anyCasing, 1);
+        tt.addStructureInfo(
+                StatCollector.translateToLocalFormatted("gt.blockmachines.he_tooltip.casing", getCasingName()));
         tt.toolTipFinisher();
         return tt;
     }

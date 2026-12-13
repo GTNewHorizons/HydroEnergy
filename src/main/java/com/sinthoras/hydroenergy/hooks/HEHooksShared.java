@@ -92,8 +92,7 @@ public class HEHooksShared {
         FMLCommonHandler.instance().bus().register(new HEHooksFML());
         MinecraftForge.EVENT_BUS.register(new HEHooksEVENT_BUS());
 
-        HE.hydroDamControllerBlock = new HEHydroDamTileEntity(HEConfig.blockIdOffset, "he_dam", "Hydro Dam")
-                .getStackForm(1L);
+        HE.hydroDamControllerBlock = new HEHydroDamTileEntity(HEConfig.blockIdOffset, "he_dam").getStackForm(1L);
 
         // Instantiate all variants in case a server has a different configuration the block is still available
         HE.hydroPumpBlocks[1] = new HEHydroPumpTileEntity.LV(HEConfig.blockIdOffset + 1).getStackForm(1L);

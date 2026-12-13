@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -54,6 +55,8 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstructable {
 
     private static IIconContainer Screen;
@@ -101,8 +104,8 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
         mCrowbar = true;
     }
 
-    public HEHydroDamTileEntity(int id, String name, String nameRegional) {
-        super(id, name, nameRegional);
+    public HEHydroDamTileEntity(int id, String name) {
+        super(id, name, null);
     }
 
     @Override
@@ -321,16 +324,15 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Hydro Dam");
-        tt.addInfo("Input is pressurized water from Hydro Pumps");
-        tt.addInfo("Output is pressurized water for Hydro Turbines");
-        tt.addInfo("Requires an Input and Output Hatch on the front!");
+        tt.addMachineType(getLocalName());
+        tt.addMarkdown(new ResourceLocation("hydroenergy", "hydro-dam"));
         tt.beginStructureBlock(5, 5, 5, true);
-        tt.addController("Front Center");
-        tt.addInputHatch("Any Casing", 1);
-        tt.addOutputHatch("Any Casing", 1);
-        tt.addStructureInfo("Fill the rest with Light Concrete");
-        tt.addStructureInfo("No Maintenance Hatch required!");
+        tt.addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"));
+        String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
+        tt.addInputHatch(anyCasing, 1);
+        tt.addOutputHatch(anyCasing, 1);
+        tt.addStructureInfo(StatCollector.translateToLocal("gt.blockmachines.he_dam.tooltip.casing"));
+        tt.addStructureInfo(StatCollector.translateToLocal("gt.blockmachines.he_dam.tooltip.maintenance"));
         tt.toolTipFinisher();
         return tt;
     }
