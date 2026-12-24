@@ -1,6 +1,7 @@
 package com.sinthoras.hydroenergy;
 
 import gregtech.api.enums.GTValues;
+import io.netty.buffer.ByteBuf;
 
 public class HEUtil {
 
@@ -38,6 +39,19 @@ public class HEUtil {
 
     public static short chunkYToFlag(int chunkY) {
         return (short) (1 << chunkY);
+    }
+
+    /**
+     * Reads the number of entries that follow in the buffer.
+     *
+     * @throws IndexOutOfBoundsException if the buffer does not hold that many entries
+     */
+    public static int readLength(ByteBuf buf, int bytesPerEntry) {
+        int length = buf.readInt();
+        if (length < 0 || length > buf.readableBytes() / bytesPerEntry) {
+            throw new IndexOutOfBoundsException("Invalid length: " + length);
+        }
+        return length;
     }
 
     public static int voltageNameToTierId(String voltageName) {
