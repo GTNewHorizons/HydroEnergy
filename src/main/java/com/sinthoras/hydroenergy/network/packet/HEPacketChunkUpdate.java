@@ -73,8 +73,8 @@ public class HEPacketChunkUpdate implements IMessage {
 
     @Override
     public void toBytes(ByteBuf buf) {
-        buf.writeBytes(transmissionBuffer);
-        transmissionBuffer.release();
+        // The same message is encoded once per receiving player, so the buffer must stay readable
+        buf.writeBytes(transmissionBuffer.duplicate());
     }
 
     @Override
