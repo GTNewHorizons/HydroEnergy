@@ -36,7 +36,7 @@ public class HEPacketChunkUpdate implements IMessage {
         transmissionBuffer.writeInt(chunk.zPosition);
         ExtendedBlockStorage[] blockStorages = chunk.getBlockStorageArray();
         for (int chunkY = 0; chunkY < HE.numChunksY; chunkY++) {
-            if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0) {
+            if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0) {
                 ExtendedBlockStorage subChunk = blockStorages[chunkY];
 
                 transmissionBuffer.writeInt(subChunk.blockRefCount);
@@ -89,7 +89,7 @@ public class HEPacketChunkUpdate implements IMessage {
             chunkZ = buf.readInt();
             receivedChunk = new ExtendedBlockStorage[HE.numChunksY];
             for (int chunkY = 0; chunkY < HE.numChunksY; chunkY++) {
-                if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0) {
+                if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0) {
                     ExtendedBlockStorage subChunk = new ExtendedBlockStorage(chunkY << 4, false);
 
                     subChunk.blockRefCount = buf.readInt();
@@ -126,7 +126,7 @@ public class HEPacketChunkUpdate implements IMessage {
     }
 
     public boolean hasDataForSubChunk(int chunkY) {
-        return (flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0;
+        return (flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0;
     }
 
     public static class Handler implements IMessageHandler<HEPacketChunkUpdate, IMessage> {
