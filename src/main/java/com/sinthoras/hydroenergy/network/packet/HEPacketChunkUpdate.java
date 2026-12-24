@@ -95,7 +95,7 @@ public class HEPacketChunkUpdate implements IMessage {
                     subChunk.blockRefCount = buf.readInt();
                     subChunk.tickRefCount = buf.readInt();
                     if (HE.EID_LOADED) {
-                        byte[] data = new byte[buf.readInt()];
+                        byte[] data = new byte[HEUtil.readLength(buf, 1)];
                         buf.readBytes(data);
                         ByteBuffer byteBuffer = ByteBuffer.wrap(data);
                         new BlockIDManager().readFromBuffer(null, subChunk, byteBuffer);
