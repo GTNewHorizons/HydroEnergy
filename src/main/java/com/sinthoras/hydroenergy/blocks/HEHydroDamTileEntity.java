@@ -32,7 +32,6 @@ import com.gtnewhorizons.modularui.common.widget.TextWidget;
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.HETags;
 import com.sinthoras.hydroenergy.HEUtil;
-import com.sinthoras.hydroenergy.client.gui.HEGuiHandler;
 import com.sinthoras.hydroenergy.config.HEConfig;
 import com.sinthoras.hydroenergy.server.HEServer;
 
@@ -231,7 +230,7 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
                 FMLNetworkHandler.openGui(
                         player,
                         HETags.MODID,
-                        HEGuiHandler.HydroDamConfigurationGuiId,
+                        waterId,
                         getBaseMetaTileEntity().getWorld(),
                         getBaseMetaTileEntity().getXCoord(),
                         getBaseMetaTileEntity().getYCoord(),
@@ -265,7 +264,9 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
 
     @Override
     public void onFirstTick_EM(IGregTechTileEntity baseMetaTileEntity) {
-        if (waterId == -1 && getBaseMetaTileEntity().isServerSide()) {
+        // The id can be another dam's in older worlds
+        if (getBaseMetaTileEntity().isServerSide()
+                && !HEServer.instance.isControllerOf(waterId, getBaseMetaTileEntity())) {
             ForgeDirection direction = getExtendedFacing().getDirection();
             final int offsetX;
             final int offsetY = 1;
@@ -299,7 +300,8 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
 
     @Override
     public void onRemoval() {
-        if (getBaseMetaTileEntity().isServerSide()) {
+        if (getBaseMetaTileEntity().isServerSide()
+                && HEServer.instance.isControllerOf(waterId, getBaseMetaTileEntity())) {
             HEServer.instance.onBreakController(waterId);
         }
         super.onRemoval();
@@ -316,7 +318,8 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
     @Override
     public void loadNBTData(NBTTagCompound compound) {
         super.loadNBTData(compound);
-        waterId = compound.getInteger(HETags.waterId);
+        // Items with a tag but no id are new controllers
+        waterId = compound.hasKey(HETags.waterId) ? compound.getInteger(HETags.waterId) : -1;
         euStored = compound.getLong(HETags.waterStored);
         euCapacity = compound.getLong(HETags.waterCapacity);
     }
