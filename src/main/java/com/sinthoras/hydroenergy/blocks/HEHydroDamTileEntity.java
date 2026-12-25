@@ -316,7 +316,8 @@ public class HEHydroDamTileEntity extends TTMultiblockBase implements IConstruct
     @Override
     public void loadNBTData(NBTTagCompound compound) {
         super.loadNBTData(compound);
-        waterId = compound.getInteger(HETags.waterId);
+        // Items with a tag but no id are new controllers
+        waterId = compound.hasKey(HETags.waterId) ? compound.getInteger(HETags.waterId) : -1;
         euStored = compound.getLong(HETags.waterStored);
         euCapacity = compound.getLong(HETags.waterCapacity);
     }

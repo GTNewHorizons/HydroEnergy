@@ -2,24 +2,30 @@ package com.sinthoras.hydroenergy.network.container;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
+import net.minecraftforge.common.ForgeHooks;
 
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 public class HEHydroDamConfigContainer extends Container {
 
-    private int waterId;
+    private final IGregTechTileEntity controller;
+    private final int waterId;
 
-    public HEHydroDamConfigContainer(int waterId) {
+    public HEHydroDamConfigContainer(IGregTechTileEntity controller, int waterId) {
+        this.controller = controller;
         this.waterId = waterId;
     }
 
     @Override
     public boolean canInteractWith(EntityPlayer entityPlayer) {
-        return true;
+        return entityPlayer.worldObj == controller.getWorld() && controller.isUseableByPlayer(entityPlayer);
     }
 
-    @SideOnly(Side.CLIENT)
+    public boolean canConfigure(EntityPlayer entityPlayer) {
+        // Forge has a hook for this that other mods use
+        return !controller.isInvalidTileEntity() && ForgeHooks.canInteractWith(entityPlayer, this);
+    }
+
     public int getWaterId() {
         return waterId;
     }
