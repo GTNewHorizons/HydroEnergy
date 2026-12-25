@@ -61,8 +61,7 @@ public class HEPacketConfigRequest implements IMessage {
         @Override
         public IMessage onMessage(HEPacketConfigRequest message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().playerEntity;
-            if (player.openContainer instanceof HEHydroDamConfigContainer container
-                    && container.canConfigure(player)) {
+            if (player.openContainer instanceof HEHydroDamConfigContainer container && container.canConfigure(player)) {
                 HEServer.instance.onConfigRequest(
                         container.getWaterId(),
                         message.mode,
