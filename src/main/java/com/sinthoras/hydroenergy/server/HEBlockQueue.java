@@ -20,6 +20,7 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.HEUtil;
+import com.sinthoras.hydroenergy.StructureObserverCompat;
 import com.sinthoras.hydroenergy.blocks.HEWater;
 import com.sinthoras.hydroenergy.config.HEConfig;
 import com.sinthoras.hydroenergy.network.packet.HEPacketChunkUpdate;
@@ -192,6 +193,10 @@ class HEQueueChunk {
         if (changedChunk) {
 
             chunk.setChunkModified();
+            for (int chunkY = 0; chunkY < 16; chunkY++) {
+                if ((subChunksHaveChanges & HEUtil.chunkYToFlag(chunkY)) != 0) StructureObserverCompat
+                        .notifySectionChanged(chunk.worldObj, chunk.xPosition, chunkY, chunk.zPosition);
+            }
 
             HEPacketChunkUpdate message = new HEPacketChunkUpdate(chunk, subChunksHaveChanges);
             for (EntityPlayerMP player : (List<EntityPlayerMP>) MinecraftServer.getServer()
