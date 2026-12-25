@@ -27,6 +27,7 @@ public class HEPacketSynchronize implements IMessage {
     public int[] limitsUp = new int[HEConfig.maxDams];
     public int[] limitsSouth = new int[HEConfig.maxDams];
     public boolean[] enabledTiers;
+    public float clippingOffset;
 
     @Override
     public void fromBytes(ByteBuf buf) {
@@ -60,7 +61,7 @@ public class HEPacketSynchronize implements IMessage {
         for (int tierId = 0; tierId < enabledTiersLength; tierId++) {
             enabledTiers[tierId] = buf.readBoolean();
         }
-        HEConfig.clippingOffset = buf.readFloat();
+        clippingOffset = buf.readFloat();
     }
 
     @Override
@@ -90,6 +91,7 @@ public class HEPacketSynchronize implements IMessage {
 
         @Override
         public IMessage onMessage(HEPacketSynchronize message, MessageContext ctx) {
+            HEConfig.clippingOffset = message.clippingOffset;
             HEClient.onSynchronize(
                     message.blocksX,
                     message.blocksY,

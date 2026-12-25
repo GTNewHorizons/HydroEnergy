@@ -101,7 +101,6 @@ public class HEDam {
     public void applyChanges() {
         HE.network.sendToServer(
                 new HEPacketConfigRequest(
-                        waterId,
                         pendingMode,
                         pendingLimitWest,
                         pendingLimitDown,
