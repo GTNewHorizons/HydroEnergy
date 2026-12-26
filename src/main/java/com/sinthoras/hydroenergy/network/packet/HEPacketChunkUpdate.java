@@ -159,6 +159,17 @@ public class HEPacketChunkUpdate implements IMessage {
                     }
                     writeChunk.setSkylightArray(readChunk.getSkylightArray());
 
+                    // Also redraws sections without water left and the neighbors touching this section
+                    int blockX = HEUtil.coordChunkToBlock(message.chunkX);
+                    int blockY = HEUtil.coordChunkToBlock(chunkY);
+                    int blockZ = HEUtil.coordChunkToBlock(message.chunkZ);
+                    chunk.worldObj.markBlockRangeForRenderUpdate(
+                            blockX,
+                            blockY,
+                            blockZ,
+                            blockX + HE.chunkWidth - 1,
+                            blockY + HE.chunkHeight - 1,
+                            blockZ + HE.chunkDepth - 1);
                 }
             }
             HELightSMPHooks.onChunkDataLoad(chunk);
