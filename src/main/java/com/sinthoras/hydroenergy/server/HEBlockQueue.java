@@ -188,7 +188,7 @@ class HEQueueChunk {
                 }
             }
         }
-        boolean changedChunk = subChunksHaveChanges > 0;
+        boolean changedChunk = subChunksHaveChanges != 0;
         if (changedChunk) {
 
             chunk.setChunkModified();
