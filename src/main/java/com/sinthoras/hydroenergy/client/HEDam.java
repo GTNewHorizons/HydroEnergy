@@ -51,6 +51,11 @@ public class HEDam {
         this.limitUp = limitUp;
         this.limitSouth = limitSouth;
 
+        discardChanges();
+    }
+
+    // Back to what the server last sent, it may have refused a change
+    public void discardChanges() {
         pendingMode = mode;
 
         pendingLimitWest = limitWest;
@@ -101,7 +106,6 @@ public class HEDam {
     public void applyChanges() {
         HE.network.sendToServer(
                 new HEPacketConfigRequest(
-                        waterId,
                         pendingMode,
                         pendingLimitWest,
                         pendingLimitDown,
