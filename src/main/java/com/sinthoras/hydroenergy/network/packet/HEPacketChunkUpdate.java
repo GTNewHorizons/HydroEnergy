@@ -36,7 +36,7 @@ public class HEPacketChunkUpdate implements IMessage {
         transmissionBuffer.writeInt(chunk.zPosition);
         ExtendedBlockStorage[] blockStorages = chunk.getBlockStorageArray();
         for (int chunkY = 0; chunkY < HE.numChunksY; chunkY++) {
-            if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0) {
+            if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0) {
                 ExtendedBlockStorage subChunk = blockStorages[chunkY];
 
                 transmissionBuffer.writeInt(subChunk.blockRefCount);
@@ -73,8 +73,8 @@ public class HEPacketChunkUpdate implements IMessage {
 
     @Override
     public void toBytes(ByteBuf buf) {
-        buf.writeBytes(transmissionBuffer);
-        transmissionBuffer.release();
+        // The same message is encoded once per receiving player, so the buffer must stay readable
+        buf.writeBytes(transmissionBuffer.duplicate());
     }
 
     @Override
@@ -89,7 +89,7 @@ public class HEPacketChunkUpdate implements IMessage {
             chunkZ = buf.readInt();
             receivedChunk = new ExtendedBlockStorage[HE.numChunksY];
             for (int chunkY = 0; chunkY < HE.numChunksY; chunkY++) {
-                if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0) {
+                if ((flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0) {
                     ExtendedBlockStorage subChunk = new ExtendedBlockStorage(chunkY << 4, false);
 
                     subChunk.blockRefCount = buf.readInt();
@@ -126,7 +126,7 @@ public class HEPacketChunkUpdate implements IMessage {
     }
 
     public boolean hasDataForSubChunk(int chunkY) {
-        return (flagsChunkY & HEUtil.chunkYToFlag(chunkY)) > 0;
+        return (flagsChunkY & HEUtil.chunkYToFlag(chunkY)) != 0;
     }
 
     public static class Handler implements IMessageHandler<HEPacketChunkUpdate, IMessage> {
@@ -159,6 +159,14 @@ public class HEPacketChunkUpdate implements IMessage {
                     }
                     writeChunk.setSkylightArray(readChunk.getSkylightArray());
 
+                    // Redraw this section, even without water left, and the six sections sharing a side with it.
+                    // Each call reaches one block past its range, so the other axes are inset to skip diagonals.
+                    int x = HEUtil.coordChunkToBlock(message.chunkX);
+                    int y = HEUtil.coordChunkToBlock(chunkY);
+                    int z = HEUtil.coordChunkToBlock(message.chunkZ);
+                    chunk.worldObj.markBlockRangeForRenderUpdate(x, y + 1, z + 1, x + 15, y + 14, z + 14);
+                    chunk.worldObj.markBlockRangeForRenderUpdate(x + 1, y, z + 1, x + 14, y + 15, z + 14);
+                    chunk.worldObj.markBlockRangeForRenderUpdate(x + 1, y + 1, z, x + 14, y + 14, z + 15);
                 }
             }
             HELightSMPHooks.onChunkDataLoad(chunk);
