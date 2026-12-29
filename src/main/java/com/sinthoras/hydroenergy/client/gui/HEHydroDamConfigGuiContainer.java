@@ -51,6 +51,7 @@ public class HEHydroDamConfigGuiContainer extends GuiContainer {
         xSize = 256;
         ySize = 176;
         dam = HEClient.getDam(hydroDamConfigContainer.getWaterId());
+        dam.discardChanges();
     }
 
     @Override
