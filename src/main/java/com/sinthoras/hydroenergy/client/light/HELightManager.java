@@ -14,6 +14,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.NibbleArray;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
+import com.falsepattern.endlessids.mixin.helpers.SubChunkBlockHook;
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.HEUtil;
 import com.sinthoras.hydroenergy.blocks.HEWater;
@@ -247,6 +248,7 @@ class HELightChunk {
     public short neighborRequiresPatchingEast;
     public short neighborRequiresPatchingSouth;
     private int damFlags;
+    private static final int[] waterBlockIds = new int[HE.waterBlocks.length];
     private final int[] damBlockCounts = new int[HEConfig.maxDams];
     // Holds corresponding waterId for X/Z combination. I don't expect people to stack
     // multiple on top of each other. If they do the light calculation will be incorrect.
@@ -292,41 +294,94 @@ class HELightChunk {
     // with the logic from ExtendedBlockStorage.getBlockByExtId(blockX, blockY, blockZ)
     // and a waterId LUT (getWaterIdFromBlockId)
     public void parseChunk(Chunk chunk) {
+        int minWaterId = Integer.MAX_VALUE;
+        int maxWaterId = -1;
+        int waterBlockCount = 0;
+        for (int i = 0; i < HE.waterBlocks.length; i++) {
+            Block wb = HE.waterBlocks[i];
+            if (wb != null) {
+                int id = Block.getIdFromBlock(wb);
+                if (id >= 0) {
+                    waterBlockIds[waterBlockCount++] = id;
+                    if (id < minWaterId) minWaterId = id;
+                    if (id > maxWaterId) maxWaterId = id;
+                }
+            }
+        }
+        if (waterBlockCount == 0) {
+            requiresPatching = subChunkHasWaterFlags;
+            return;
+        }
+        long waterIdMask = 0L;
+        if (maxWaterId - minWaterId < 64) {
+            for (int i = 0; i < waterBlockCount; i++) {
+                waterIdMask |= 1L << (waterBlockIds[i] - minWaterId);
+            }
+        }
+
         ExtendedBlockStorage[] chunkStorage = chunk.getBlockStorageArray();
         for (int chunkY = 0; chunkY < HE.numChunksY; chunkY++) {
             ExtendedBlockStorage subChunkStorage = chunkStorage[chunkY];
-            if (subChunkStorage != null) {
-                BitSet flags = lightFlags[chunkY];
+            if (subChunkStorage == null || subChunkStorage.isEmpty()) continue;
 
-                int[] bucketsBlockX = new int[HE.chunkWidth];
-                int[] bucketsBlockZ = new int[HE.chunkDepth];
-                short flagChunkY = HEUtil.chunkYToFlag(chunkY);
+            BitSet flags = lightFlags[chunkY];
+            short flagChunkY = HEUtil.chunkYToFlag(chunkY);
+            boolean west = false, north = false, east = false, south = false;
 
-                for (int blockX = 0; blockX < HE.chunkWidth; blockX++) {
-                    for (int blockY = 0; blockY < HE.chunkHeight; blockY++) {
-                        for (int blockZ = 0; blockZ < HE.chunkDepth; blockZ++) {
-                            Block block = subChunkStorage.getBlockByExtId(blockX, blockY, blockZ);
-                            if (block instanceof HEWater) {
-                                int waterId = ((HEWater) block).getWaterId();
-                                bucketsBlockX[blockX]++;
-                                bucketsBlockZ[blockZ]++;
-                                flags.set((blockX << 8) | (blockY << 4) | blockZ);
-                                waterIds[blockX][blockZ] = waterId;
-                                this.subChunkHasWaterFlags |= flagChunkY;
-                                damBlockCounts[waterId]++;
-                                damFlags |= 1 << waterId;
+            // EndlessIDs only adds SubChunkBlockHook with extendBlockItem=true; EID_LOADED is checked
+            // first so the interface is never resolved without the mod
+            SubChunkBlockHook eid = null;
+            if (HE.EID_LOADED && (Object) subChunkStorage instanceof SubChunkBlockHook) {
+                eid = (SubChunkBlockHook) (Object) subChunkStorage;
+                if (minWaterId >= 256 && eid.eid$getB2Low() == null) continue;
+                if (minWaterId >= 4096 && eid.eid$getB2High() == null) continue;
+                if (minWaterId >= 65536 && eid.eid$getB3() == null) continue;
+            }
+
+            for (int blockY = 0; blockY < HE.chunkHeight; blockY++) {
+                for (int blockZ = 0; blockZ < HE.chunkDepth; blockZ++) {
+                    for (int blockX = 0; blockX < HE.chunkWidth; blockX++) {
+                        Block block;
+                        if (eid != null) {
+                            int id = eid.eid$getID(blockX, blockY, blockZ);
+                            if (id < minWaterId || id > maxWaterId) continue;
+                            if (waterIdMask != 0L) {
+                                if ((waterIdMask & (1L << (id - minWaterId))) == 0L) continue;
+                            } else if (!containsId(waterBlockIds, waterBlockCount, id)) {
+                                continue;
                             }
+                            block = Block.getBlockById(id);
+                        } else {
+                            block = subChunkStorage.getBlockByExtId(blockX, blockY, blockZ);
                         }
+                        if (!(block instanceof HEWater)) continue;
+                        int waterId = ((HEWater) block).getWaterId();
+                        if (blockX == 0) west = true;
+                        else if (blockX == 15) east = true;
+                        if (blockZ == 0) north = true;
+                        else if (blockZ == 15) south = true;
+                        flags.set((blockX << 8) | (blockY << 4) | blockZ);
+                        waterIds[blockX][blockZ] = waterId;
+                        this.subChunkHasWaterFlags |= flagChunkY;
+                        damBlockCounts[waterId]++;
+                        damFlags |= 1 << waterId;
                     }
                 }
-
-                neighborRequiresPatchingWest |= bucketsBlockX[0] > 0 ? flagChunkY : 0;
-                neighborRequiresPatchingNorth |= bucketsBlockZ[0] > 0 ? flagChunkY : 0;
-                neighborRequiresPatchingEast |= bucketsBlockX[15] > 0 ? flagChunkY : 0;
-                neighborRequiresPatchingSouth |= bucketsBlockZ[15] > 0 ? flagChunkY : 0;
             }
+
+            if (west) neighborRequiresPatchingWest |= flagChunkY;
+            if (north) neighborRequiresPatchingNorth |= flagChunkY;
+            if (east) neighborRequiresPatchingEast |= flagChunkY;
+            if (south) neighborRequiresPatchingSouth |= flagChunkY;
         }
         requiresPatching = subChunkHasWaterFlags;
+    }
+
+    private static boolean containsId(int[] ids, int count, int id) {
+        for (int i = 0; i < count; i++) {
+            if (ids[i] == id) return true;
+        }
+        return false;
     }
 
     public void removeWaterBlock(int blockX, int blockY, int blockZ, int waterId) {
