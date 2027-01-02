@@ -254,6 +254,14 @@ public class HEDam {
         return isPlaced;
     }
 
+    public boolean isAt(int dimensionId, int blockX, int blockY, int blockZ) {
+        // A broken dam's number keeps its old place until the next one gets it
+        return isPlaced && this.dimensionId == dimensionId
+                && this.blockX == blockX
+                && this.blockY == blockY
+                && this.blockZ == blockZ;
+    }
+
     public int getBlocksOnY(int blockY) {
         return blocksPerY[blockY];
     }

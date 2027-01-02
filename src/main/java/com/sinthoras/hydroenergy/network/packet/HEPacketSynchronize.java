@@ -1,6 +1,7 @@
 package com.sinthoras.hydroenergy.network.packet;
 
 import com.sinthoras.hydroenergy.HE;
+import com.sinthoras.hydroenergy.HEUtil;
 import com.sinthoras.hydroenergy.client.HEClient;
 import com.sinthoras.hydroenergy.config.HEConfig;
 
@@ -10,6 +11,9 @@ import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
 
 public class HEPacketSynchronize implements IMessage {
+
+    // 10 ints and 1 float
+    private static final int BYTES_PER_DAM = 11 * 4;
 
     public int[] blocksX = new int[HEConfig.maxDams];
     public int[] blocksY = new int[HEConfig.maxDams];
@@ -23,10 +27,11 @@ public class HEPacketSynchronize implements IMessage {
     public int[] limitsUp = new int[HEConfig.maxDams];
     public int[] limitsSouth = new int[HEConfig.maxDams];
     public boolean[] enabledTiers;
+    public float clippingOffset;
 
     @Override
     public void fromBytes(ByteBuf buf) {
-        int length = buf.readInt();
+        int length = HEUtil.readLength(buf, BYTES_PER_DAM);
         blocksX = new int[length];
         blocksY = new int[length];
         blocksZ = new int[length];
@@ -51,12 +56,12 @@ public class HEPacketSynchronize implements IMessage {
             limitsUp[waterId] = buf.readInt();
             limitsSouth[waterId] = buf.readInt();
         }
-        final int enabledTiersLength = buf.readInt();
+        final int enabledTiersLength = HEUtil.readLength(buf, 1);
         enabledTiers = new boolean[enabledTiersLength];
         for (int tierId = 0; tierId < enabledTiersLength; tierId++) {
             enabledTiers[tierId] = buf.readBoolean();
         }
-        HEConfig.clippingOffset = buf.readFloat();
+        clippingOffset = buf.readFloat();
     }
 
     @Override
@@ -86,6 +91,7 @@ public class HEPacketSynchronize implements IMessage {
 
         @Override
         public IMessage onMessage(HEPacketSynchronize message, MessageContext ctx) {
+            HEConfig.clippingOffset = message.clippingOffset;
             HEClient.onSynchronize(
                     message.blocksX,
                     message.blocksY,

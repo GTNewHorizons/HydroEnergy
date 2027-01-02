@@ -14,7 +14,6 @@ import com.sinthoras.hydroenergy.blocks.HEHydroTurbineTileEntity;
 import com.sinthoras.hydroenergy.blocks.HEWaterStill;
 import com.sinthoras.hydroenergy.config.HEConfig;
 import com.sinthoras.hydroenergy.network.packet.HEPacketChunkUpdate;
-import com.sinthoras.hydroenergy.network.packet.HEPacketConfigRequest;
 import com.sinthoras.hydroenergy.network.packet.HEPacketConfigUpdate;
 import com.sinthoras.hydroenergy.network.packet.HEPacketSynchronize;
 import com.sinthoras.hydroenergy.network.packet.HEPacketWaterUpdate;
@@ -62,11 +61,7 @@ public class HEHooksShared {
                 HEPacketConfigUpdate.class,
                 networkId++,
                 Side.CLIENT);
-        HE.network.registerMessage(
-                HEPacketConfigRequest.Handler.class,
-                HEPacketConfigRequest.class,
-                networkId++,
-                Side.SERVER);
+        networkId++; // Keep the former dam config request ID reserved.
         HE.network.registerMessage(
                 HEPacketChunkUpdate.Handler.class,
                 HEPacketChunkUpdate.class,
@@ -92,8 +87,7 @@ public class HEHooksShared {
         FMLCommonHandler.instance().bus().register(new HEHooksFML());
         MinecraftForge.EVENT_BUS.register(new HEHooksEVENT_BUS());
 
-        HE.hydroDamControllerBlock = new HEHydroDamTileEntity(HEConfig.blockIdOffset, "he_dam", "Hydro Dam")
-                .getStackForm(1L);
+        HE.hydroDamControllerBlock = new HEHydroDamTileEntity(HEConfig.blockIdOffset, "he_dam").getStackForm(1L);
 
         // Instantiate all variants in case a server has a different configuration the block is still available
         HE.hydroPumpBlocks[1] = new HEHydroPumpTileEntity.LV(HEConfig.blockIdOffset + 1).getStackForm(1L);

@@ -14,6 +14,7 @@ import com.sinthoras.hydroenergy.config.HEConfig;
 import com.sinthoras.hydroenergy.network.packet.HEPacketSynchronize;
 
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 public class HEServer extends WorldSavedData {
 
@@ -233,14 +234,15 @@ public class HEServer extends WorldSavedData {
         }
     }
 
-    public int getWaterId(int blockX, int blockY, int blockZ) {
-        for (int waterId = 0; waterId < HEConfig.maxDams; waterId++) {
-            if (blockX == dams[waterId].getBlockX() && blockY == dams[waterId].getBlockY()
-                    && blockZ == dams[waterId].getBlockZ()) {
-                return waterId;
-            }
+    public boolean isControllerOf(int waterId, IGregTechTileEntity controller) {
+        if (waterId < 0 || waterId >= HEConfig.maxDams) {
+            return false;
         }
-        return -1;
+        return dams[waterId].isAt(
+                controller.getWorld().provider.dimensionId,
+                controller.getXCoord(),
+                controller.getYCoord(),
+                controller.getZCoord());
     }
 
     public List<String> getControllerCoordinates() {

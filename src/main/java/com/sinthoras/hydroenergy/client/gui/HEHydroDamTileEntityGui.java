@@ -2,8 +2,10 @@ package com.sinthoras.hydroenergy.client.gui;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.api.IPanelHandler;
@@ -110,17 +112,13 @@ public class HEHydroDamTileEntityGui extends TTMultiblockBaseGui<HEHydroDamTileE
     public ModularPanel createConfigPanel(ModularPanel parent, PanelSyncManager syncManager,
             PanelSyncManager p_syncManager) {
         IntSyncValue waterIdSyncer = syncManager.findSyncHandler("waterId", IntSyncValue.class);
-        // this needs to be here for proper functionality
+        int waterId = waterIdSyncer.getIntValue();
         EnumSyncValue<HE.DamMode, ?> modeSyncer = new EnumSyncValue<>(
                 HE.DamMode.class,
-                () -> HEClient.getDam(waterIdSyncer.getIntValue()).getMode(),
-                val -> {
-                    HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                    dam.setMode(val);
-                    dam.applyChanges();
-                },
-                () -> HEServer.instance.getMode(waterIdSyncer.getIntValue()),
-                val -> HEServer.instance.setMode(waterIdSyncer.getIntValue(), val)).allowC2S();
+                () -> HEClient.getDam(waterId).getMode(),
+                val -> HEClient.getDam(waterId).setMode(val),
+                () -> HEServer.instance.getMode(waterId),
+                val -> updateConfig(syncManager, waterId, val, ForgeDirection.UNKNOWN, 0)).allowC2S();
         p_syncManager.syncValue("mode", modeSyncer);
 
         ModularPanel panel = new ModularPanel("heDam_config") {
@@ -159,32 +157,32 @@ public class HEHydroDamTileEntityGui extends TTMultiblockBaseGui<HEHydroDamTileE
 
         mainColumn.child(topRow);
         // do this for x,y,z order
-        mainColumn.child(createLimitRow(waterIdSyncer, 2));
-        mainColumn.child(createLimitRow(waterIdSyncer, 0));
-        mainColumn.child(createLimitRow(waterIdSyncer, 1));
+        mainColumn.child(createLimitRow(syncManager, waterId, 2));
+        mainColumn.child(createLimitRow(syncManager, waterId, 0));
+        mainColumn.child(createLimitRow(syncManager, waterId, 1));
 
         return panel.child(mainColumn);
     }
 
-    private Flow createLimitRow(IntSyncValue waterIdSyncer, int index) {
+    private Flow createLimitRow(PanelSyncManager syncManager, int waterId, int index) {
         String direction = StatCollector.translateToLocal("dam.gui.config.text.direction." + index);
 
         Flow limitRow = Flow.row().fullWidth().coverChildrenHeight().childPadding(2);
 
-        limitRow.child(createLimitEditor(waterIdSyncer, direction, 2 * index));
+        limitRow.child(createLimitEditor(syncManager, waterId, direction, 2 * index));
         limitRow.child(
                 IKey.dynamic(() -> StatCollector.translateToLocalFormatted("dam.gui.config.text.interval", direction))
                         .asWidget());
-        limitRow.child(createLimitEditor(waterIdSyncer, direction, 2 * index + 1));
+        limitRow.child(createLimitEditor(syncManager, waterId, direction, 2 * index + 1));
 
         return limitRow;
     }
 
-    private TextFieldWidget createLimitEditor(IntSyncValue waterIdSyncer, String direction, int index) {
+    private TextFieldWidget createLimitEditor(PanelSyncManager syncManager, int waterId, String direction, int index) {
         ForgeDirection forgeDirection = ForgeDirection.getOrientation(index);
 
-        TextFieldWidget textFieldWidget = new TextFieldWidget().value(createLimitSyncer(waterIdSyncer, forgeDirection))
-                .expanded().formatAsInteger(true)
+        TextFieldWidget textFieldWidget = new TextFieldWidget()
+                .value(createLimitSyncer(syncManager, waterId, forgeDirection)).expanded().formatAsInteger(true)
                 .setTextAlignment(index % 2 == 0 ? Alignment.CenterRight : Alignment.CenterLeft).addTooltipLine(
                         IKey.lang(
                                 "dam.gui.config.text.limit",
@@ -193,16 +191,16 @@ public class HEHydroDamTileEntityGui extends TTMultiblockBaseGui<HEHydroDamTileE
                                 direction));
 
         if (baseMetaTileEntity.isClientSide()) {
-            int[] minMax = getLimitMinMax(waterIdSyncer, forgeDirection);
+            int[] minMax = getLimitMinMax(waterId, forgeDirection);
             textFieldWidget.numbersInt(minMax[0], minMax[1]);
         } else textFieldWidget.numbersInt();
 
         return textFieldWidget;
     }
 
-    private int[] getLimitMinMax(IntSyncValue waterIdSyncer, ForgeDirection direction) {
+    private int[] getLimitMinMax(int waterId, ForgeDirection direction) {
         int[] minMax = new int[2];
-        HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
+        HEDam dam = HEClient.getDam(waterId);
 
         switch (direction) {
             case DOWN -> {
@@ -235,52 +233,62 @@ public class HEHydroDamTileEntityGui extends TTMultiblockBaseGui<HEHydroDamTileE
         return minMax;
     }
 
-    private IntSyncValue createLimitSyncer(IntSyncValue waterIdSyncer, ForgeDirection direction) {
+    private IntSyncValue createLimitSyncer(PanelSyncManager syncManager, int waterId, ForgeDirection direction) {
         return (switch (direction) {
-            case DOWN -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitDown(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitDown(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitDown(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitDown(waterIdSyncer.getIntValue(), val));
-            case UP -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitUp(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitUp(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitUp(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitUp(waterIdSyncer.getIntValue(), val));
-            case NORTH -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitNorth(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitNorth(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitNorth(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitNorth(waterIdSyncer.getIntValue(), val));
-            case SOUTH -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitSouth(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitSouth(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitSouth(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitSouth(waterIdSyncer.getIntValue(), val));
-            case WEST -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitWest(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitWest(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitWest(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitWest(waterIdSyncer.getIntValue(), val));
-            case EAST -> new IntSyncValue(() -> HEClient.getDam(waterIdSyncer.getIntValue()).getLimitEast(), val -> {
-                HEDam dam = HEClient.getDam(waterIdSyncer.getIntValue());
-                dam.setLimitEast(val);
-                dam.applyChanges();
-            },
-                    () -> HEServer.instance.getWaterLimitEast(waterIdSyncer.getIntValue()),
-                    val -> HEServer.instance.setWaterLimitEast(waterIdSyncer.getIntValue(), val));
+            case DOWN -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitDown(),
+                    val -> HEClient.getDam(waterId).setLimitDown(val),
+                    () -> HEServer.instance.getWaterLimitDown(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
+            case UP -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitUp(),
+                    val -> HEClient.getDam(waterId).setLimitUp(val),
+                    () -> HEServer.instance.getWaterLimitUp(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
+            case NORTH -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitNorth(),
+                    val -> HEClient.getDam(waterId).setLimitNorth(val),
+                    () -> HEServer.instance.getWaterLimitNorth(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
+            case SOUTH -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitSouth(),
+                    val -> HEClient.getDam(waterId).setLimitSouth(val),
+                    () -> HEServer.instance.getWaterLimitSouth(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
+            case WEST -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitWest(),
+                    val -> HEClient.getDam(waterId).setLimitWest(val),
+                    () -> HEServer.instance.getWaterLimitWest(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
+            case EAST -> new IntSyncValue(
+                    () -> HEClient.getDam(waterId).getLimitEast(),
+                    val -> HEClient.getDam(waterId).setLimitEast(val),
+                    () -> HEServer.instance.getWaterLimitEast(waterId),
+                    val -> updateConfig(syncManager, waterId, HEServer.instance.getMode(waterId), direction, val));
             default -> throw new IllegalArgumentException("Invalid direction!");
         }).allowC2S();
+    }
+
+    private void updateConfig(PanelSyncManager syncManager, int waterId, HE.DamMode mode, ForgeDirection direction,
+            int value) {
+        EntityPlayer player = syncManager.getPlayer();
+        HEServer server = HEServer.instance;
+        if (player.openContainer != syncManager.getContainer() || baseMetaTileEntity.isInvalidTileEntity()
+                || player.worldObj != baseMetaTileEntity.getWorld()
+                || !server.isControllerOf(waterId, baseMetaTileEntity)
+                || !baseMetaTileEntity.isUseableByPlayer(player)
+                || !ForgeHooks.canInteractWith(player, player.openContainer))
+            return;
+
+        server.onConfigRequest(
+                waterId,
+                mode,
+                direction == ForgeDirection.WEST ? value : server.getWaterLimitWest(waterId),
+                direction == ForgeDirection.DOWN ? value : server.getWaterLimitDown(waterId),
+                direction == ForgeDirection.NORTH ? value : server.getWaterLimitNorth(waterId),
+                direction == ForgeDirection.EAST ? value : server.getWaterLimitEast(waterId),
+                direction == ForgeDirection.UP ? value : server.getWaterLimitUp(waterId),
+                direction == ForgeDirection.SOUTH ? value : server.getWaterLimitSouth(waterId));
     }
 
     @Override

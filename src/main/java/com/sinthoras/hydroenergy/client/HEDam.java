@@ -3,7 +3,6 @@ package com.sinthoras.hydroenergy.client;
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.HEUtil;
 import com.sinthoras.hydroenergy.config.HEConfig;
-import com.sinthoras.hydroenergy.network.packet.HEPacketConfigRequest;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -51,6 +50,11 @@ public class HEDam {
         this.limitUp = limitUp;
         this.limitSouth = limitSouth;
 
+        discardChanges();
+    }
+
+    // Back to what the server last sent, it may have refused a change
+    public void discardChanges() {
         pendingMode = mode;
 
         pendingLimitWest = limitWest;
@@ -96,19 +100,6 @@ public class HEDam {
         } else {
             return 256.0f;
         }
-    }
-
-    public void applyChanges() {
-        HE.network.sendToServer(
-                new HEPacketConfigRequest(
-                        waterId,
-                        pendingMode,
-                        pendingLimitWest,
-                        pendingLimitDown,
-                        pendingLimitNorth,
-                        pendingLimitEast,
-                        pendingLimitUp,
-                        pendingLimitSouth));
     }
 
     public void setMode(HE.DamMode mode) {

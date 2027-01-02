@@ -415,11 +415,11 @@ class HELightChunk {
     }
 
     private boolean subChunkRequiresPatching(int flagChunkY) {
-        return (requiresPatching & flagChunkY) > 0;
+        return (requiresPatching & flagChunkY) != 0;
     }
 
     public boolean hasWaterInSubchunk(int flagChunkY) {
-        return (subChunkHasWaterFlags & flagChunkY) > 0;
+        return (subChunkHasWaterFlags & flagChunkY) != 0;
     }
 
     public boolean hasUpdateForDam(int waterId) {
@@ -427,18 +427,18 @@ class HELightChunk {
     }
 
     public boolean requiresPatchingWest(int flagChunkY) {
-        return (neighborRequiresPatchingWest & flagChunkY) > 0;
+        return (neighborRequiresPatchingWest & flagChunkY) != 0;
     }
 
     public boolean requiresPatchingNorth(int flagChunkY) {
-        return (neighborRequiresPatchingNorth & flagChunkY) > 0;
+        return (neighborRequiresPatchingNorth & flagChunkY) != 0;
     }
 
     public boolean requiresPatchingEast(int flagChunkY) {
-        return (neighborRequiresPatchingEast & flagChunkY) > 0;
+        return (neighborRequiresPatchingEast & flagChunkY) != 0;
     }
 
     public boolean requiresPatchingSouth(int flagChunkY) {
-        return (neighborRequiresPatchingSouth & flagChunkY) > 0;
+        return (neighborRequiresPatchingSouth & flagChunkY) != 0;
     }
 }
