@@ -3,7 +3,6 @@ package com.sinthoras.hydroenergy.client;
 import com.sinthoras.hydroenergy.HE;
 import com.sinthoras.hydroenergy.HEUtil;
 import com.sinthoras.hydroenergy.config.HEConfig;
-import com.sinthoras.hydroenergy.network.packet.HEPacketConfigRequest;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -84,7 +83,7 @@ public class HEDam {
     }
 
     public boolean renderAsDebug() {
-        return mode != HE.DamMode.SPREAD;
+        return mode == HE.DamMode.DEBUG;
     }
 
     public float getWaterLevelForPhysicsAndLighting() {
@@ -101,18 +100,6 @@ public class HEDam {
         } else {
             return 256.0f;
         }
-    }
-
-    public void applyChanges() {
-        HE.network.sendToServer(
-                new HEPacketConfigRequest(
-                        pendingMode,
-                        pendingLimitWest,
-                        pendingLimitDown,
-                        pendingLimitNorth,
-                        pendingLimitEast,
-                        pendingLimitUp,
-                        pendingLimitSouth));
     }
 
     public void setMode(HE.DamMode mode) {

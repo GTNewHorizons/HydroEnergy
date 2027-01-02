@@ -14,7 +14,6 @@ import com.sinthoras.hydroenergy.blocks.HEHydroTurbineTileEntity;
 import com.sinthoras.hydroenergy.blocks.HEWaterStill;
 import com.sinthoras.hydroenergy.config.HEConfig;
 import com.sinthoras.hydroenergy.network.packet.HEPacketChunkUpdate;
-import com.sinthoras.hydroenergy.network.packet.HEPacketConfigRequest;
 import com.sinthoras.hydroenergy.network.packet.HEPacketConfigUpdate;
 import com.sinthoras.hydroenergy.network.packet.HEPacketSynchronize;
 import com.sinthoras.hydroenergy.network.packet.HEPacketWaterUpdate;
@@ -62,11 +61,7 @@ public class HEHooksShared {
                 HEPacketConfigUpdate.class,
                 networkId++,
                 Side.CLIENT);
-        HE.network.registerMessage(
-                HEPacketConfigRequest.Handler.class,
-                HEPacketConfigRequest.class,
-                networkId++,
-                Side.SERVER);
+        networkId++; // Keep the former dam config request ID reserved.
         HE.network.registerMessage(
                 HEPacketChunkUpdate.Handler.class,
                 HEPacketChunkUpdate.class,
@@ -139,7 +134,6 @@ public class HEHooksShared {
 
     // postInit "Handle interaction with other mods, complete your setup based on this."
     public void fmlLifeCycleEvent(FMLPostInitializationEvent event) {
-        NetworkRegistry.INSTANCE.registerGuiHandler(HETags.MODID, HE.guiHandler);
         HEBlockRecipes.registerRecipes();
     }
 
